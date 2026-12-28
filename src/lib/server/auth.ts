@@ -45,7 +45,6 @@ export type PublicUser = {
   username: string;
   email: string;
   country: string;
-  dateOfBirth: string | null;
   avatarColor: string | null;
   createdAt: Date;
 };
@@ -56,7 +55,6 @@ export const toPublicUser = (u: User): PublicUser => ({
   username: u.username,
   email: u.email,
   country: u.country,
-  dateOfBirth: u.dateOfBirth,
   avatarColor: u.avatarColor,
   createdAt: u.createdAt,
 });

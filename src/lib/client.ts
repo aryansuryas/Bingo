@@ -56,7 +56,6 @@ export type PublicUser = {
   username: string;
   email: string;
   country: string;
-  dateOfBirth: string | null;
   avatarColor: string | null;
   createdAt: string;
 };

@@ -124,12 +124,12 @@ export function Stat({ value, label }: { value: string | number; label: string }
   );
 }
 
-export function PageTitle({ kicker, title, lede }: { kicker: string; title: string; lede?: string }) {
+export function PageTitle({ kicker, title, lede }: { kicker?: string; title: string; lede?: string }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="smallcaps text-vermilion">{kicker}</p>
-      <h1 className="text-5xl leading-[0.9] sm:text-6xl">{title}</h1>
-      {lede && <p className="max-w-2xl text-ink-soft">{lede}</p>}
+    <div className="flex flex-col gap-2">
+      {kicker && <p className="smallcaps text-vermilion">{kicker}</p>}
+      <h1 className="text-3xl leading-[1.02] sm:text-4xl">{title}</h1>
+      {lede && <p className="max-w-2xl text-sm text-ink-soft sm:text-base">{lede}</p>}
     </div>
   );
 }

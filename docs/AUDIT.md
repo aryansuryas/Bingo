@@ -15,7 +15,7 @@ real PostgreSQL 16 database and probing it. "Before" numbers are from the origin
 | 3 | Rate limit bypass | 12 logins in a row with rotating `X-Forwarded-For` all went through | Per-account limit; header trusted only with `TRUST_PROXY=true`; reads the proxy-appended entry |
 | 4 | Rate limit returned 409 | status 409 | 429 + `Retry-After` |
 | 5 | Account enumeration by timing | unknown user 5 ms vs real user 380 ms (the code comment claimed otherwise) | Real bcrypt compare for unknown users (431 ms vs 386 ms now) |
-| 6 | Impossible birth date accepted | `9999-99-99` → 201 | Real-calendar-date validation |
+| 6 | Impossible birth date accepted | `9999-99-99` → 201 | Validated at first; the date-of-birth field was later removed entirely (not needed) |
 | 7 | Quitting showed "The computer completed five lines" and stamped BINGO on the computer card | code review | Status line, dialog and stamp handle `abandoned` |
 | 8 | Hero images 404 | `/images/*.jpg` missing | Two SVG illustrations in `public/images`, `next/image`, favicon added |
 | 9 | Racing registrations could surface a 500 | check-then-insert | DB unique indexes (case-insensitive) + 409 on violation |
@@ -35,11 +35,14 @@ real PostgreSQL 16 database and probing it. "Before" numbers are from the origin
 | 23 | Template leftovers: package name, unused `framer-motion`, `vitest` in dependencies, hard-coded DB URL in `drizzle.config.json` | — | Cleaned; `drizzle.config.ts` reads `.env` |
 | 24 | Flawed tests: "two lines" test did not complete two lines; Hard-vs-Easy simulation unseeded (could fail randomly) | code review | Rewritten and seeded |
 | 25 | Security headers missing, `X-Powered-By` exposed | — | Added in `next.config.ts` |
+| 26 | "The computer always wins" | 9,000 simulated games: against a player who picks numbers at random, Medium won 95% and Hard 99%. The 5-line rule itself was never broken (0 violations) | Easy plays a useless number half the time; Medium slips on 6 calls in 10, Hard on 1 in 10 (never when a winning call exists). Measured result: casual player wins 57% on Easy; a thoughtful player wins 99% / 82% / 28% on Easy / Medium / Hard |
+| 27 | Score "4–5" looked like a Bingo with 4 lines | UI | Result screen shows "Your lines 4 / 5" and "Computer lines 5 / 5"; header says "you 4 · computer 5" |
+| 28 | New players got no hint that choosing numbers is the whole game; default level was Medium | UI | Strategy tip on the game screen and Rules page; default level is Easy |
 
 ## Requirement gaps closed
 - "History of all games shown whenever he plays": history panel now on `/play` and beside every game.
 - Sealed computer card shows "N / 25 marked", so the user sees the number was marked on it without exposing its arrangement.
 
 ## After
-- Typecheck clean, lint clean (0 warnings), 43/43 tests, 58/58 smoke checks, production build OK.
+- Typecheck clean, lint clean (0 warnings), 47/47 tests (including seeded difficulty-balance simulations), 57/57 smoke checks, production build OK.
 - Not testable in the sandbox: a real browser (download blocked). The React screens were rendered in jsdom instead.

@@ -19,6 +19,9 @@ export const pool =
   new Pool({
     connectionString: databaseUrl,
     max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    keepAlive: true,
     // Hosted databases (Render, Heroku, …) often need TLS. Prefer
     // `?sslmode=require` in the URL; this switch is the fallback.
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,

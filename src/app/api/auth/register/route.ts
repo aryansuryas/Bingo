@@ -62,7 +62,6 @@ export const POST = route(async (req: Request) => {
         email: input.email,
         passwordHash,
         country: input.country,
-        dateOfBirth: input.dateOfBirth || null,
         avatarColor: input.avatarColor || null,
       })
       .returning();

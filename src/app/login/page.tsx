@@ -53,17 +53,13 @@ export default function LoginPage() {
       <div className="flex flex-col justify-center px-6 py-14 sm:px-12">
         <div className="mx-auto w-full max-w-md">
           <Link href="/" className="smallcaps text-vermilion">
-            ← Back to the hall
+            ← Back
           </Link>
-          <p className="smallcaps mt-8 text-warm">CS50x final project</p>
-          <h1 className="mt-2 text-6xl leading-[0.85] sm:text-7xl">
+          <h1 className="mt-6 text-5xl leading-[0.9] sm:text-6xl">
             Bingo
-            <span className="tnum block text-2xl font-bold tracking-[0.3em] text-vermilion sm:text-3xl">
-              1—25
-            </span>
           </h1>
-          <p className="mt-4 max-w-sm text-ink-soft">
-            Five completed lines spell B-I-N-G-O. Log in to pick up your cards.
+          <p className="mt-3 max-w-sm text-sm text-ink-soft sm:text-base">
+            Five completed lines spell B-I-N-G-O. Log in to continue.
           </p>
 
           <form onSubmit={submit} className="mt-8 flex flex-col gap-5" noValidate>
@@ -121,9 +117,6 @@ export default function LoginPage() {
           <p className="font-display text-3xl leading-tight tracking-wide">
             Call a number.<br />It marks both cards.
           </p>
-          <footer className="smallcaps mt-3 text-[#9fc0dd]">
-            The computer&apos;s card stays sealed until the end
-          </footer>
         </blockquote>
       </div>
     </div>

@@ -37,18 +37,6 @@ export const COUNTRIES = [
   "Other",
 ];
 
-/** A real calendar date (no 2026-02-31), between 1900 and today. */
-export function isRealPastDate(value: string): boolean {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!m) return false;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;
-  return y >= 1900 && dt.getTime() <= Date.now();
-}
-
 // bcrypt only reads the first 72 BYTES of a password; refuse longer ones
 // instead of silently ignoring the tail.
 const within72Bytes = (v: string) => new TextEncoder().encode(v).length <= 72;
@@ -66,10 +54,6 @@ export const registerSchema = z.object({
   country: z
     .string()
     .refine((v) => COUNTRIES.includes(v), "Choose your country from the list"),
-  dateOfBirth: z
-    .string()
-    .refine((v) => v === "" || isRealPastDate(v), "Enter a real date of birth (YYYY-MM-DD)")
-    .optional(),
   avatarColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #D33C1F")

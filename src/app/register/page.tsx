@@ -17,7 +17,6 @@ type Form = {
   email: string;
   password: string;
   country: string;
-  dateOfBirth: string;
   avatarColor: string;
 };
 
@@ -27,7 +26,6 @@ const EMPTY: Form = {
   email: "",
   password: "",
   country: "",
-  dateOfBirth: "",
   avatarColor: SWATCHES[0],
 };
 
@@ -84,10 +82,9 @@ export default function RegisterPage() {
       <div className="flex flex-col px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-xl">
           <Link href="/" className="smallcaps text-vermilion">
-            ← Back to the hall
+            ← Back
           </Link>
-          <p className="smallcaps mt-8 text-warm">Registration · every field is saved</p>
-          <h1 className="mt-2 text-5xl leading-[0.9] sm:text-6xl">Take a seat</h1>
+          <h1 className="mt-6 text-4xl leading-[0.95] sm:text-5xl">Create account</h1>
 
           <form onSubmit={submit} className="mt-8 flex flex-col gap-5" noValidate>
             {banner && <Banner>{banner}</Banner>}
@@ -151,7 +148,7 @@ export default function RegisterPage() {
               />
             </Field>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5">
               <Field label="Country" htmlFor="country" required error={errors.country}>
                 <select
                   id="country"
@@ -167,16 +164,6 @@ export default function RegisterPage() {
                     </option>
                   ))}
                 </select>
-              </Field>
-              <Field label="Date of birth" htmlFor="dob" hint="optional" error={errors.dateOfBirth}>
-                <input
-                  id="dob"
-                  type="date"
-                  className="input tnum"
-                  value={form.dateOfBirth}
-                  onChange={set("dateOfBirth")}
-                  aria-invalid={Boolean(errors.dateOfBirth)}
-                />
               </Field>
             </div>
 
@@ -232,10 +219,7 @@ export default function RegisterPage() {
           sizes="40vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#16130f]/85 via-transparent to-transparent" />
-        <p className="smallcaps absolute inset-x-0 bottom-0 p-8 text-card">
-          Passwords are stored only as bcrypt hashes · sessions live in an HttpOnly cookie
-        </p>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#16130f]/80 via-transparent to-transparent" />
       </div>
     </div>
   );

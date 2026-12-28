@@ -62,18 +62,36 @@ function History() {
   }, [page, filter]);
 
   useEffect(() => {
-    const timer = setTimeout(() => void load(), 0);
-    return () => clearTimeout(timer);
-  }, [load]);
+    let alive = true;
+    api<{ games: Row[]; total: number; page: number; pageSize: number }>(
+      `/api/games?page=${page}${filter !== "all" ? `&filter=${filter}` : ""}`,
+    )
+      .then((res) => {
+        if (!alive) return;
+        setRows(res.games);
+        setTotal(res.total);
+        setError(null);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setRows([]);
+        setError("Could not load your history. Check your connection and try again.");
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [page, filter]);
 
   const pages = Math.max(1, Math.ceil(total / 20));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-12">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 sm:px-5">
       <PageTitle
-        kicker="Saved to your account"
         title="Game history"
-        lede="Every finished game — win, loss, draw or abandoned — is stored against your user id and nobody else's."
+        lede="All of your finished and abandoned games."
       />
 
       {error && (

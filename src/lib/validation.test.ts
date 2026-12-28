@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRealPastDate, loginSchema, moveSchema, registerSchema } from "./validation";
+import { loginSchema, moveSchema, registerSchema } from "./validation";
 
 const good = {
   fullName: "Ada Lovelace",
@@ -11,26 +11,19 @@ const good = {
 
 describe("registration", () => {
   it("accepts a complete valid form and lower-cases the email", () => {
-    const r = registerSchema.safeParse({ ...good, dateOfBirth: "1990-12-10", avatarColor: "#16324F" });
+    const r = registerSchema.safeParse({ ...good, avatarColor: "#16324F" });
     expect(r.success).toBe(true);
     if (r.success) expect(r.data.email).toBe("ada@example.com");
   });
 
-  it("treats date of birth and avatar colour as optional", () => {
+  it("treats the avatar colour as optional", () => {
     expect(registerSchema.safeParse(good).success).toBe(true);
-    expect(registerSchema.safeParse({ ...good, dateOfBirth: "" }).success).toBe(true);
   });
 
-  it("rejects impossible, future and ancient dates of birth", () => {
-    for (const dateOfBirth of ["9999-99-99", "2026-02-31", "2999-01-01", "1800-01-01", "10-12-1990"]) {
-      expect(registerSchema.safeParse({ ...good, dateOfBirth }).success).toBe(false);
-    }
-  });
-
-  it("checks real calendar dates", () => {
-    expect(isRealPastDate("2000-02-29")).toBe(true); // leap year
-    expect(isRealPastDate("2001-02-29")).toBe(false);
-    expect(isRealPastDate("1999-13-01")).toBe(false);
+  it("no longer collects a date of birth: a stray value is ignored, never stored", () => {
+    const r = registerSchema.safeParse({ ...good, dateOfBirth: "1990-12-10" });
+    expect(r.success).toBe(true);
+    if (r.success) expect("dateOfBirth" in r.data).toBe(false);
   });
 
   it("enforces password length: at least 10, at most 72 bytes", () => {

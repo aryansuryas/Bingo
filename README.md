@@ -25,8 +25,8 @@ computer opponent and a fair test of a game engine.
   shown on the dashboard, on the New game page and beside every game while you play
 - Resume an unfinished game after a refresh; quitting asks for confirmation and is
   recorded as a loss
-- 43 automated tests (rules engine, validation, rate limiter, HTTP guard and the real
-  React game screen) plus a 58-check end-to-end API smoke test, including concurrent
+- 47 automated tests (rules engine, validation, rate limiter, HTTP guard and the real
+  React game screen) plus a 57-check end-to-end API smoke test, including concurrent
   double-click scenarios
 
 ## How to play
@@ -57,13 +57,15 @@ git clone <repo-url> && cd bingo
 cp .env.example .env            # set DATABASE_URL and SESSION_SECRET
 npm install
 npm run db:push                 # creates users, sessions, games, moves (+ indexes)
+# (no terminal access to your database? paste db/supabase-setup.sql into the
+#  Supabase SQL Editor instead: same tables, indexes and security lock)
 npm run dev                     # http://localhost:3000
-npm test                        # 43 tests: engine, validation, limiter, HTTP guard, UI
+npm test                        # 47 tests: engine, validation, limiter, HTTP guard, UI
 npm run lint && npm run typecheck
 ```
 
 With a server running (use `TRUST_PROXY=true npm run dev` or `npm start`), in a second
-terminal: `npm run smoke` runs 58 end-to-end API checks.
+terminal: `npm run smoke` runs 57 end-to-end API checks.
 
 Create an account on `/register`, then choose a difficulty on `/play`.
 
@@ -108,7 +110,7 @@ create a fresh database.
   HTTP-guard tests (vitest).
 - `src/components/game/game-ui.test.tsx` — renders the real board, sealed card, result
   dialog and game screen in jsdom against a mocked API.
-- `scripts/smoke.mjs` — 58 end-to-end checks against a running server.
+- `scripts/smoke.mjs` — 57 end-to-end checks against a running server.
 - `src/app/page.tsx` — dashboard: greeting, stats ledger, resume banner, history.
 - `src/app/game/[id]/page.tsx` — the game screen: boards, letters, called numbers,
   turn flow, sealed card, reveal and dialogs.
@@ -152,22 +154,30 @@ create a fresh database.
 - **Hard difficulty reads the player's board.** Both cards are face-up in a physical
   game, so this is an openly stated design choice rather than a hidden one; Easy and
   Medium only use public information.
+- **Difficulty is tuned by measurement, not by feel.** Because both players choose the
+  numbers, a player who calls numbers at random loses to a computer that calls them on
+  purpose. The first version beat a random-picking player 95% (Medium) and 99% (Hard) of
+  the time. Easy now often plays a useless number, Medium slips on 6 calls in 10 and Hard
+  on 1 in 10 (never when a winning call is available). The balance tests pin the results.
 - **Marked cells use a tick and a strike-through, not just colour**, so the board is
   readable without colour vision, and every cell is a real `<button>` with a label.
 
 ## Testing
 
-`npm test` (43 tests) covers board generation (200 seeded deals), all four line types,
+`npm test` (47 tests) covers board generation (200 seeded deals), all four line types,
 the 12-line structure and the membership arithmetic (1x4 + 8x3 + 16x2 = 60), one call
 that really completes two lines at once, winner and draw detection, illegal moves, letter
 progress, the AI never repeating a number, and a seeded 400-game simulation in which
-Hard beats Easy more than 60% of the time. It also tests the registration rules (real
-calendar dates, the 72-byte bcrypt limit, the country list), the rate limiter, the
+Hard beats Easy more than 60% of the time, plus a difficulty-balance suite that plays
+thousands of seeded games and checks that nobody ever wins with fewer than five lines,
+that a casual player beats Easy, that a thoughtful player beats Medium, and that Hard is
+the toughest but still beatable. It also tests the registration rules (the 72-byte
+bcrypt limit, the country list), the rate limiter, the
 same-origin guard, and renders the real React screens: clicking a number, the sealed
 computer card, the win / loss / draw / quit dialogs and error screens.
 
 `npm run smoke` drives a real game over HTTP: registration, duplicate (also in a
-different letter case), invalid-date and weak-password rejection, login, the 401 on a
+different letter case) and weak-password rejection, login, the 401 on a
 protected route, creating a game, playing it to the end, and every security rule — the
 computer board absent while playing, a repeated or out-of-range number rejected with
 422, a move on a finished game rejected with 409, another user's game id returning 404,
@@ -175,7 +185,7 @@ forfeit recording a loss and revealing the card, history filters, logout revokin
 session, the 429 login limit even with rotating addresses, a cross-site POST refused
 with 403 and the security headers. It also fires simultaneous requests — three new-game
 clicks, four moves at once, the same number twice, a double quit — and checks that the
-game stays consistent. It reports 58 checks.
+game stays consistent. It reports 57 checks.
 
 Security checks: passwords are bcrypt hashes (12 rounds) and only the HMAC of the
 session token is stored, every game query is scoped to the logged-in user, the

@@ -18,7 +18,6 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     passwordHash: text("password_hash").notNull(),
     country: text("country").notNull(),
-    dateOfBirth: text("date_of_birth"),
     avatarColor: text("avatar_color"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

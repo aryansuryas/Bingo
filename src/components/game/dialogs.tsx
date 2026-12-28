@@ -59,12 +59,14 @@ export function ResultDialog({
       <div className="flex flex-col gap-5 px-6 py-6">
         <p className="text-sm text-ink-soft">{note}</p>
 
-        <dl className="grid grid-cols-3 gap-3 border-y border-rule py-4 text-center">
+        <dl className="grid grid-cols-2 gap-3 border-y border-rule py-4 text-center sm:grid-cols-4">
           <div>
-            <dt className="smallcaps text-warm">Lines</dt>
-            <dd className="tnum text-xl font-bold">
-              {game.playerLines}–{game.aiLines}
-            </dd>
+            <dt className="smallcaps text-warm">Your lines</dt>
+            <dd className="tnum text-xl font-bold">{game.playerLines} / 5</dd>
+          </div>
+          <div>
+            <dt className="smallcaps text-warm">Computer lines</dt>
+            <dd className="tnum text-xl font-bold">{game.aiLines} / 5</dd>
           </div>
           <div>
             <dt className="smallcaps text-warm">Calls</dt>

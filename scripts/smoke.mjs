@@ -42,7 +42,6 @@ const userA = {
   email: `ada${stamp}@example.com`,
   password: "correct-horse-battery",
   country: "United Kingdom",
-  dateOfBirth: "1990-12-10",
   avatarColor: "#16324F",
 };
 
@@ -71,12 +70,6 @@ const weak = await req("/api/auth/register", {
   body: { ...userA, username: `weak_${stamp}`, email: `w${stamp}@x.com`, password: "short" },
 });
 ok("short password 422", weak.status === 422, weak.raw);
-
-const badDob = await req("/api/auth/register", {
-  method: "POST",
-  body: { ...userA, username: `dob_${stamp}`, email: `dob${stamp}@x.com`, dateOfBirth: "9999-99-99" },
-});
-ok("impossible date of birth 422", badDob.status === 422, badDob.raw);
 
 const caseDup = await req("/api/auth/register", {
   method: "POST",
@@ -303,7 +296,13 @@ const gidC = burst.find((r) => r.status === 201)?.data?.game?.id;
 const moveBurst = await Promise.all(
   [1, 2, 3, 4].map((n) => req(`/api/games/${gidC}/move`, { method: "POST", body: { number: n }, cookie: jarC })),
 );
-ok("simultaneous moves are all processed one after another", moveBurst.every((r) => r.status === 200), moveBurst.map((r) => r.status).join(","));
+// They queue up and run one at a time. A number is refused (422) only if the computer has
+// already taken it in between; anything else (a 5xx, a hang) is a real failure.
+ok(
+  "simultaneous moves queue up: each is accepted or cleanly refused, none crash",
+  moveBurst.every((r) => r.status === 200 || r.status === 422) && moveBurst.some((r) => r.status === 200),
+  moveBurst.map((r) => r.status).join(","),
+);
 const afterBurst = (await req(`/api/games/${gidC}`, { cookie: jarC })).data.game;
 const nos = afterBurst.history.map((h) => h.moveNo);
 ok(
@@ -316,8 +315,10 @@ ok(
   JSON.stringify(afterBurst.called) === JSON.stringify(afterBurst.history.map((h) => h.number)),
   `${JSON.stringify(afterBurst.called)} vs ${JSON.stringify(afterBurst.history.map((h) => h.number))}`,
 );
+// Choose a number that is genuinely still open (the computer may already have taken any given one).
+const stillOpen = Array.from({ length: 25 }, (_, i) => i + 1).find((n) => !afterBurst.called.includes(n));
 const sameNumber = await Promise.all(
-  [1, 2].map(() => req(`/api/games/${gidC}/move`, { method: "POST", body: { number: 25 }, cookie: jarC })),
+  [1, 2].map(() => req(`/api/games/${gidC}/move`, { method: "POST", body: { number: stillOpen }, cookie: jarC })),
 );
 ok(
   "the same number sent twice at once is accepted once, rejected once",

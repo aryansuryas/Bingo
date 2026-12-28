@@ -120,6 +120,14 @@ describe("ResultDialog", () => {
     expect(screen.getByText(/You quit this game/)).toBeTruthy();
     expect(screen.queryByText(/finished five lines first/)).toBeNull();
   });
+
+  it("shows both line counts with labels, so a computer win can never read as your own Bingo", () => {
+    show({ status: "finished", winner: "ai", playerLines: 4, aiLines: 5 });
+    expect(screen.getByText("Your lines")).toBeTruthy();
+    expect(screen.getByText("4 / 5")).toBeTruthy();
+    expect(screen.getByText("Computer lines")).toBeTruthy();
+    expect(screen.getByText("5 / 5")).toBeTruthy();
+  });
 });
 
 describe("game screen (mocked API)", () => {
@@ -155,6 +163,7 @@ describe("game screen (mocked API)", () => {
 
     expect(await screen.findByText(/Your turn/)).toBeTruthy();
     expect(screen.getByText("0 / 25 marked")).toBeTruthy();
+    expect(screen.getByText("How to win")).toBeTruthy(); // strategy tip while playing
 
     fireEvent.click(screen.getByRole("button", { name: /Number 5, not called/ }));
     expect(await screen.findByText(/Computer is choosing/)).toBeTruthy();

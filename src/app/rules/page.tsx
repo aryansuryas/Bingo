@@ -11,14 +11,14 @@ const RULES = [
   "The first player to complete five lines — spelling BINGO — wins.",
   "If both players reach five lines on the same call, the game is a draw.",
   "A game ends as a win, a loss, a draw, or abandoned. Quitting mid-game is recorded as a loss.",
-  "Called numbers cannot be called again. The server rejects any attempt, and the board disables those cells anyway.",
+  "Called numbers cannot be called again.",
 ];
 
 const EDGE_CASES: [string, string][] = [
   ["Both players hit five lines on the same call", "Draw. The caller does not get a free win."],
-  ["You pick an already-called number", "Server returns 422; the cell is disabled in the UI."],
-  ["You click when it is not your turn", "Rejected by the server — turn and state are checked there."],
-  ["Browser refresh mid-game", "State lives on the server, so the game resumes exactly where it was."],
+  ["You pick an already-called number", "Already-called numbers are disabled and cannot be selected again."],
+  ["You click when it is not your turn", "Wait until your turn resumes before picking the next number."],
+  ["Browser refresh mid-game", "Your game progress is saved automatically and resumes where you left off."],
   ["You quit mid-game", "Confirmation popup, then recorded as abandoned (a loss)."],
   ["A number completes several lines", "All of them count; the letters advance by that many."],
   ["You already have five lines", "The game ends at once; the computer never takes another turn."],
@@ -32,11 +32,10 @@ const STRATEGY: [string, string][] = [
 
 export default function RulesPage() {
   return (
-    <div className="mx-auto max-w-4xl px-5 py-12">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-5">
       <PageTitle
-        kicker="How to play · researched from the 1–25 tick-on-both-boards variant"
         title="The rules"
-        lede="Bingo (1–25) replaces the random caller with alternating player choices, which turns luck into strategy. Twelve lines, five letters, one card each."
+        lede="Take turns calling numbers. Twelve lines, five letters, one card each."
       />
 
       <ol className="mt-10">
@@ -55,7 +54,7 @@ export default function RulesPage() {
 
       <section className="mt-12 grid gap-8 sm:grid-cols-2">
         <div>
-          <h2 className="border-b border-ink pb-1.5 text-3xl">Worked example</h2>
+          <h2 className="border-b border-ink pb-1.5 text-2xl">Worked example</h2>
           <pre className="tnum mt-4 overflow-x-auto bg-card p-4 text-sm leading-relaxed hairline">
 {` 7 12  3 20 25
  1 18  9 14 22
@@ -71,7 +70,7 @@ export default function RulesPage() {
         </div>
 
         <div>
-          <h2 className="border-b border-ink pb-1.5 text-3xl">Where the points are</h2>
+          <h2 className="border-b border-ink pb-1.5 text-2xl">Where the points are</h2>
           <table className="mt-4 w-full text-left text-sm">
             <thead>
               <tr className="border-b border-rule">
@@ -96,7 +95,7 @@ export default function RulesPage() {
       </section>
 
       <section className="mt-12">
-        <h2 className="border-b border-ink pb-1.5 text-3xl">Edge cases, and the decision taken</h2>
+        <h2 className="border-b border-ink pb-1.5 text-2xl">Edge cases</h2>
         <dl className="mt-4">
           {EDGE_CASES.map(([q, a]) => (
             <div key={q} className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[1fr_1.2fr] sm:gap-6">
@@ -107,30 +106,36 @@ export default function RulesPage() {
         </dl>
       </section>
 
-      <section className="mt-12 border-2 border-navy bg-card p-6">
-        <h2 className="text-3xl">Difficulty levels</h2>
+      <section className="mt-12 border border-navy bg-card p-5 sm:p-6">
+        <h2 className="text-2xl">Difficulty levels</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
             <dt className="smallcaps text-vermilion">Easy</dt>
-            <dd className="mt-1 text-sm text-ink-soft">Random uncalled number. Beatable by anyone.</dd>
+            <dd className="mt-1 text-sm text-ink-soft">
+              Often picks a number that does nothing for it, otherwise a random one. Start here.
+            </dd>
           </div>
           <div>
             <dt className="smallcaps text-vermilion">Medium</dt>
             <dd className="mt-1 text-sm text-ink-soft">
-              Picks the number that advances its own lines most, using public information only.
+              Plays the number that advances its own lines most about 4 calls in 10; the rest are
+              random. Public information only.
             </dd>
           </div>
           <div>
             <dt className="smallcaps text-vermilion">Hard</dt>
             <dd className="mt-1 text-sm text-ink-soft">
-              Also avoids numbers that help you and takes a winning call. It reads your board — stated
-              openly, because both cards are face-up in a physical game.
+              Rarely slips (about 1 call in 10), avoids numbers that help you and takes a winning
+              call. It reads your board — stated openly, because both cards are face-up in a
+              physical game.
             </dd>
           </div>
         </dl>
         <p className="mt-5 text-sm text-ink-soft">
           Because every number appears on both boards, no number can be blocked. Strategy is about
-          choosing numbers that help you more than your opponent.
+          choosing numbers that help you more than your opponent. When it is your turn, call a
+          number that sits on a line you have almost finished; picking numbers at random is how
+          the computer wins.
         </p>
       </section>
 
