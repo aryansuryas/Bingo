@@ -72,11 +72,25 @@ export function lineMembership(): number[] {
 }
 
 export function completedLineIndices(board: number[], called: number[]): number[] {
-  const set = new Set(called);
-  return LINES.reduce<number[]>((acc, line, i) => {
-    if (line.every((idx) => set.has(board[idx]))) acc.push(i);
-    return acc;
-  }, []);
+  const mask = new Uint8Array(BOARD_SIZE + 1);
+  for (let i = 0; i < called.length; i++) {
+    const n = called[i];
+    if (n >= 1 && n <= BOARD_SIZE) mask[n] = 1;
+  }
+  const out: number[] = [];
+  for (let i = 0; i < LINES.length; i++) {
+    const line = LINES[i];
+    if (
+      mask[board[line[0]]] &&
+      mask[board[line[1]]] &&
+      mask[board[line[2]]] &&
+      mask[board[line[3]]] &&
+      mask[board[line[4]]]
+    ) {
+      out.push(i);
+    }
+  }
+  return out;
 }
 
 export function completedLines(board: number[], called: number[]): number[][] {

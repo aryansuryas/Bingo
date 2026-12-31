@@ -189,7 +189,30 @@ export async function makeMove(
 ): Promise<MoveResult> {
   return db.transaction(async (tx) => {
     const found = await tx
-      .select()
+      .select({
+        id: games.id,
+        userId: games.userId,
+        mode: games.mode,
+        difficulty: games.difficulty,
+        playerBoard: games.playerBoard,
+        aiBoard: games.aiBoard,
+        called: games.called,
+        turn: games.turn,
+        status: games.status,
+        winner: games.winner,
+        playerLines: games.playerLines,
+        aiLines: games.aiLines,
+        createdAt: games.createdAt,
+        finishedAt: games.finishedAt,
+        moveHistory: sql<{ moveNo: number; by: string; number: number }[]>`coalesce((
+          select json_agg(
+            json_build_object('moveNo', m.move_no, 'by', m.by_whom, 'number', m.number)
+            order by m.move_no
+          )
+          from moves m
+          where m.game_id = ${games.id}
+        ), '[]'::json)`,
+      })
       .from(games)
       .where(and(eq(games.id, gameId), eq(games.userId, userId)))
       .limit(1)
@@ -226,7 +249,15 @@ export async function makeMove(
       ai: newLineIndices(aiBoard, prevCalled, called),
     };
 
-    await tx
+    const startNo = prevCalled.length;
+    const newMoves: { gameId: number; moveNo: number; byWhom: string; number: number }[] = [
+      { gameId, moveNo: startNo + 1, byWhom: "player", number },
+    ];
+    if (aiMove !== null) {
+      newMoves.push({ gameId, moveNo: startNo + 2, byWhom: "ai", number: aiMove });
+    }
+
+    const [updated] = await tx
       .update(games)
       .set({
         called: JSON.stringify(called),
@@ -237,16 +268,20 @@ export async function makeMove(
         turn: done ? "over" : "player",
         finishedAt: done ? new Date() : null,
       })
-      .where(eq(games.id, gameId));
+      .where(eq(games.id, gameId))
+      .returning();
 
-    const startNo = prevCalled.length;
-    await tx.insert(moves).values({ gameId, moveNo: startNo + 1, byWhom: "player", number });
-    if (aiMove !== null) {
-      await tx.insert(moves).values({ gameId, moveNo: startNo + 2, byWhom: "ai", number: aiMove });
-    }
+    await tx.insert(moves).values(newMoves);
 
-    const updated = (await tx.select().from(games).where(eq(games.id, gameId)).limit(1))[0];
-    const game = await withMoveHistory(publicGame(updated, { reveal: done, lastLines }), tx);
+    const priorHistory = Array.isArray(row.moveHistory) ? row.moveHistory : [];
+    const combinedHistory = [
+      ...priorHistory,
+      ...newMoves.map((m) => ({ moveNo: m.moveNo, by: m.byWhom, number: m.number })),
+    ];
+
+    const game = publicGame(updated, { reveal: done, lastLines });
+    game.history = combinedHistory;
+    game.moveCount = combinedHistory.length;
     return { ...game, playerMove: number, aiMove, thinking: aiMove !== null };
   });
 }
@@ -312,19 +347,20 @@ export async function listHistory(
   if (opts.filter === "loss") where = and(finished, eq(games.winner, "ai"));
   if (opts.filter === "draw") where = and(finished, or(eq(games.status, "draw"), isNull(games.winner)));
 
-  // Filter, count and paginate in the database, not in JavaScript.
-  const [counted] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(games)
-    .where(where);
-
-  const rows = await db
-    .select()
-    .from(games)
-    .where(where)
-    .orderBy(desc(games.createdAt), desc(games.id))
-    .limit(pageSize)
-    .offset((page - 1) * pageSize);
+  // Filter, count and paginate in parallel in the database, not in JavaScript.
+  const [[counted], rows] = await Promise.all([
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(games)
+      .where(where),
+    db
+      .select()
+      .from(games)
+      .where(where)
+      .orderBy(desc(games.createdAt), desc(games.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+  ]);
 
   const entries: HistoryEntry[] = rows.map((g) => ({
     id: g.id,

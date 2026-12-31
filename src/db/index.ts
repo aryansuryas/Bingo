@@ -14,27 +14,17 @@ const globalForDb = globalThis as typeof globalThis & {
   __bingoPgPool?: Pool;
 };
 
-// Supabase needs TLS. Its certificate is signed by Supabase's own authority, so
-// the connection is encrypted but the certificate chain is not verified. An
-// "sslmode" in the URL would override this setting, so it is removed.
-function connection(url?: string) {
-  if (!url || !URL.canParse(url)) return { connectionString: url };
-  const parsed = new URL(url);
-  const needsTls =
-    /\.supabase\.(com|co)$/.test(parsed.hostname) || process.env.DATABASE_SSL === "true";
-  if (!needsTls) return { connectionString: url };
-  parsed.searchParams.delete("sslmode");
-  return { connectionString: parsed.toString(), ssl: { rejectUnauthorized: false } };
-}
-
 export const pool =
   globalForDb.__bingoPgPool ??
   new Pool({
-    ...connection(databaseUrl),
-    // Vercel can run many copies of the app, so each one keeps few connections.
-    max: process.env.VERCEL ? 3 : 10,
-    idleTimeoutMillis: 5000,
-    connectionTimeoutMillis: 10000,
+    connectionString: databaseUrl,
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    keepAlive: true,
+    // Hosted databases (Render, Heroku, …) often need TLS. Prefer
+    // `?sslmode=require` in the URL; this switch is the fallback.
+    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   });
 
 if (process.env.NODE_ENV !== "production") {
