@@ -1,0 +1,19 @@
+# dependencies
+node_modules
+
+# build output
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets — never commit your real .env
+.env
+.env.*
+!.env.example
+
+# logs / OS
+npm-debug.log*
+.DS_Store
+coverage
