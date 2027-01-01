@@ -23,10 +23,9 @@ export function LetterTracker({
                 className={[
                   "grid h-9 w-9 place-items-center font-display text-xl leading-none",
                   won
-                    ? "anim-stamp bg-vermilion text-card"
+                    ? "active-letter bg-vermilion text-card"
                     : "border border-dashed border-rule text-warm/50",
                 ].join(" ")}
-                style={won ? { transform: "rotate(-6deg)" } : undefined}
               >
                 {letter}
               </span>

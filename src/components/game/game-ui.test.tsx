@@ -3,7 +3,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Board } from "./Board";
 import { ComputerCard } from "./ComputerCard";
+import { LetterTracker } from "./LetterTracker";
 import { ResultDialog } from "./dialogs";
+import { LINES } from "@/lib/engine";
 import type { GameState } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
@@ -79,14 +81,37 @@ describe("Board", () => {
     );
     for (const b of screen.getAllByRole("button")) expect((b as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("draws an animated strike through each newly completed line", () => {
+    const { container } = render(
+      <Board
+        board={natural}
+        called={[1, 2, 3, 4, 5]}
+        completed={[LINES[0]]}
+        glow={[LINES[0]]}
+        interactive={false}
+        label="Your card"
+      />,
+    );
+    expect(container.querySelectorAll(".line-strike")).toHaveLength(1);
+    expect(container.querySelectorAll(".line-strike-animate")).toHaveLength(1);
+  });
+});
+
+describe("LetterTracker", () => {
+  it("glows one B-I-N-G-O letter for each earned line", () => {
+    const { container } = render(<LetterTracker earned="BIN" side="YOU" />);
+    expect(container.querySelectorAll(".active-letter")).toHaveLength(3);
+    expect(screen.getByText("3/5")).toBeTruthy();
+  });
 });
 
 describe("ComputerCard", () => {
-  it("stays sealed and shows only how many numbers are marked", () => {
+  it("keeps the card hidden and shows only how many numbers are marked", () => {
     render(
       <ComputerCard called={[1, 2, 3]} completed={[]} glow={[]} revealed={false} gameId={7} status="playing" />,
     );
-    expect(screen.getByText("SEALED")).toBeTruthy();
+    expect(screen.getByText("HIDDEN")).toBeTruthy();
     expect(screen.getByText("3 / 25 marked")).toBeTruthy();
     expect(screen.queryAllByRole("button")).toHaveLength(0); // no numbers on the page at all
   });
@@ -173,6 +198,53 @@ describe("game screen (mocked API)", () => {
     expect(posted).toEqual([{ number: 5 }]);
     expect(screen.getByRole("button", { name: /Number 9, called/ })).toBeTruthy(); // computer's pick on your card
     expect(screen.getByText("2 / 25 marked")).toBeTruthy(); // and on its sealed card
+  });
+
+  it("lights a completed line immediately and applies the computer's progress as soon as it responds", async () => {
+    let resolveMove!: (response: Response) => void;
+    const before = baseGame({
+      called: [1, 2, 3, 4],
+      history: [1, 2, 3, 4].map((number, i) => ({ moveNo: i + 1, by: "player", number })),
+      moveCount: 4,
+    });
+
+    await mountWith((url, init) => {
+      if (url.endsWith("/api/games/7") && (init?.method ?? "GET") === "GET") return json({ game: before });
+      if (url.includes("/move")) {
+        return new Promise((resolve) => {
+          resolveMove = resolve;
+        });
+      }
+      if (url.includes("/api/games?page=1")) return json({ games: [], total: 0 });
+      return json({}, 404);
+    });
+
+    expect(await screen.findAllByText("0 of 5 lines")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: /Number 5, not called/ }));
+    expect(screen.getByText("1 of 5 lines")).toBeTruthy();
+    expect(document.querySelectorAll(".active-letter")).toHaveLength(1);
+    expect(document.querySelectorAll(".line-strike-animate")).toHaveLength(1);
+
+    const after = baseGame({
+      called: [1, 2, 3, 4, 5, 6],
+      playerLines: 1,
+      aiLines: 1,
+      letters: { player: "B", ai: "B" },
+      lastLines: { player: [0], ai: [5] },
+      playerMove: 5,
+      aiMove: 6,
+      history: [
+        ...before.history,
+        { moveNo: 5, by: "player", number: 5 },
+        { moveNo: 6, by: "ai", number: 6 },
+      ],
+      moveCount: 6,
+    });
+    resolveMove(await json({ game: after }));
+    expect(await screen.findByText(/Computer is choosing/)).toBeTruthy();
+    await waitFor(() => expect(document.querySelectorAll(".active-letter")).toHaveLength(2));
+    expect(screen.getAllByText("1 of 5 lines")).toHaveLength(2);
+    await waitFor(() => expect(screen.getByText(/Your turn/)).toBeTruthy(), { timeout: 3000 });
   });
 
   it("shows a quit game as 'You quit', not as a computer win, and does not pop the result up again", async () => {

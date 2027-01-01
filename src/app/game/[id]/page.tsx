@@ -12,7 +12,7 @@ import { ConfirmQuit, ResultDialog } from "@/components/game/dialogs";
 import { RecentGames } from "@/components/RecentGames";
 import { Banner } from "@/components/ui";
 import { api, ApiClientError, sleep } from "@/lib/client";
-import { LINES } from "@/lib/engine";
+import { LINES, lettersEarned, newLineIndices } from "@/lib/engine";
 import type { GameState } from "@/lib/types";
 
 function GameScreen() {
@@ -77,7 +77,6 @@ function GameScreen() {
         method: "POST",
         body: { number },
       });
-      if (res.game.status === "playing") await sleep(650); // "computer is choosing…"
       const next = res.game;
       setGame(next);
       setPending(null);
@@ -86,6 +85,7 @@ function GameScreen() {
           (next.aiMove !== null && next.aiMove !== undefined ? ` Computer called ${next.aiMove}.` : "") +
           ` You have ${next.playerLines} lines, the computer has ${next.aiLines}.`,
       );
+      if (next.status === "playing") await sleep(650); // "computer is choosing…"
     } catch (err) {
       setPending(null); // roll back the optimistic mark
       setError(err instanceof ApiClientError ? err.message : "The move was rejected");
@@ -164,12 +164,17 @@ function GameScreen() {
   const playerCompleted = LINES.filter((line) =>
     line.every((i) => called.includes(game.playerBoard[i])),
   );
+  const playerLineCount = Math.min(playerCompleted.length, 5);
   const aiCompleted =
     game.status !== "playing" && game.aiBoard
       ? LINES.filter((line) => line.every((i) => called.includes(game.aiBoard![i])))
       : [];
 
-  const glowPlayer = (game.lastLines?.player ?? []).map((i) => LINES[i]);
+  const glowPlayer = (
+    pending !== null
+      ? newLineIndices(game.playerBoard, game.called, called)
+      : (game.lastLines?.player ?? [])
+  ).map((i) => LINES[i]);
   const glowAi = (game.lastLines?.ai ?? []).map((i) => LINES[i]);
 
   const yourTurn = game.status === "playing" && pending === null && !busy;
@@ -276,8 +281,8 @@ function GameScreen() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[1.35fr_1fr]">
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <LetterTracker earned={game.letters.player} side="YOU" />
-            <span className="smallcaps text-warm">{game.playerLines} of 5 lines</span>
+            <LetterTracker earned={lettersEarned(playerLineCount)} side="YOU" />
+            <span className="smallcaps text-warm">{playerLineCount} of 5 lines</span>
           </div>
           <div className="relative max-w-[460px]">
             <Board
@@ -327,7 +332,7 @@ function GameScreen() {
           />
           {game.status !== "playing" && (
             <p className="text-sm text-warm">
-              Card revealed at the end — exactly which numbers were ticked, which lines closed.
+              The final board shows every marked number and completed line.
             </p>
           )}
         </div>

@@ -49,7 +49,7 @@ export function ComputerCard({
       <header className="flex items-baseline justify-between gap-3 border-b border-ink pb-1.5">
         <h2 className="font-display text-xl tracking-wide">Computer</h2>
         <span className="smallcaps text-warm">
-          {revealed ? "card revealed" : "sealed until the end"}
+          {revealed ? "card revealed" : "hidden"}
         </span>
       </header>
 
@@ -91,7 +91,7 @@ export function ComputerCard({
             ))}
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center">
               <span className="border border-[#9fc0dd] px-3 py-1 font-display text-2xl tracking-[0.2em] text-card sm:text-3xl">
-                SEALED
+                HIDDEN
               </span>
               <span className="smallcaps px-4 text-[#9fc0dd]">
                 the computer&apos;s card is not in your browser

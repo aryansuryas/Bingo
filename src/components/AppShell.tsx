@@ -101,13 +101,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="mt-16 border-t border-rule bg-cream-deep/60">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
             <p className="smallcaps text-warm">
-              Bingo (1–25) · CS50x final project ·{" "}
+              Bingo (1–25) ·{" "}
               <Link href="/submit" className="text-vermilion underline underline-offset-4">
                 submission guide
               </Link>
             </p>
             <p>
-              The server is the referee. The computer&apos;s card stays sealed until the game ends.
+              The server is the referee. Every call marks both cards.
             </p>
           </div>
         </footer>

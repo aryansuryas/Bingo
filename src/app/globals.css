@@ -14,9 +14,10 @@
   --color-navy-soft: #24486b;
   --color-brass: #b98b2e;
 
-  --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-display: "Bungee", Impact, sans-serif;
   --font-body: "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-grid: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -72,6 +73,14 @@
 .tnum {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.bingo-number {
+  font-family: var(--font-grid);
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 .rule-top {
@@ -200,6 +209,25 @@ dialog.sheet::backdrop {
     box-shadow: 0 0 0 5px rgba(185, 139, 46, 0.6);
   }
 }
+@keyframes draw-strike {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes light-letter {
+  0% {
+    transform: scale(0.75) rotate(-8deg);
+    box-shadow: 0 0 0 rgba(245, 200, 66, 0);
+  }
+  55% {
+    transform: scale(1.12) rotate(2deg);
+    box-shadow: 0 0 20px rgba(245, 200, 66, 0.9);
+  }
+  100% {
+    transform: scale(1) rotate(-4deg);
+    box-shadow: 0 0 10px rgba(245, 200, 66, 0.65);
+  }
+}
 @keyframes flip-in {
   from {
     transform: rotateY(-92deg);
@@ -239,6 +267,20 @@ dialog.sheet::backdrop {
 }
 .anim-glow {
   animation: line-glow 900ms ease-in-out 2;
+}
+.line-strike {
+  stroke: #f5c842;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #fff3a3);
+}
+.line-strike-animate {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw-strike 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.active-letter {
+  animation: light-letter 650ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 .anim-flip {
   transform-origin: left center;

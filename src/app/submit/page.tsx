@@ -11,7 +11,7 @@ const CHECKLIST: [string, boolean][] = [
   ["Video is 3 minutes or less, opens with the required details, uploaded public or unlisted.", false],
   ["node_modules, .env and real data removed; .env.example and schema included.", false],
   ["A fresh clone runs by following only the README.", false],
-  ["Gradebook at cs50.me/cs50x shows the submission.", false],
+  ["Course gradebook confirms the submission.", false],
 ];
 
 const VIDEO: [string, string, string][] = [
@@ -26,18 +26,18 @@ const VIDEO: [string, string, string][] = [
 
 const STEPS: [string, string][] = [
   ["1", "Record the video (max 3 minutes) and upload it to YouTube as public or unlisted — never private."],
-  ["2", "Submit the Google form linked from the CS50x final project page."],
-  ["3", "Run the submit50 command shown on that page, from inside your project folder."],
-  ["4", "Visit cs50.me/cs50x a few minutes later and confirm the submission appears in your gradebook."],
+  ["2", "Submit the required form using the official project instructions."],
+  ["3", "Run the submission command listed in those instructions from your project folder."],
+  ["4", "Check your course gradebook after the submission has been processed."],
 ];
 
 export default function SubmitPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
       <PageTitle
-        kicker="CS50x · final project"
+        kicker="Project submission"
         title="Submission guide"
-        lede="What the graders expect, what still has to be done by hand, and the three-minute script. Specs change between years — always check cs50.harvard.edu/x/project before you submit."
+        lede="What to prepare before submitting your project, what still has to be done by hand, and a three-minute demo script. Check the current project requirements before you submit."
       />
 
       <section className="mt-12 grid gap-8 sm:grid-cols-2">
@@ -147,7 +147,7 @@ export default function SubmitPage() {
         </ul>
         <p className="mt-4 text-sm text-warm">
           Filled squares are already true of this repository; empty squares are yours to finish —
-          recording the video, writing the README in your own voice, and running submit50.
+          recording the video, writing the README in your own voice, and running the required submission command.
         </p>
       </section>
 
@@ -165,9 +165,8 @@ export default function SubmitPage() {
         <div>
           <h2 className="text-2xl">Explain every file</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            CS50 states that using AI tools is reasonable, but the essence of the work must be
-            yours, and staff audit submissions. Be ready to walk through the engine, the referee and
-            your design decisions when asked.
+            Follow your course&apos;s rules for AI tools and make sure you can explain the engine, the
+            referee, and your design decisions when asked.
           </p>
         </div>
       </section>

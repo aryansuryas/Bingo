@@ -56,7 +56,7 @@ export default function LoginPage() {
           <Link href="/" className="smallcaps text-vermilion">
             ← Back to the hall
           </Link>
-          <p className="smallcaps mt-8 text-warm">CS50x final project</p>
+          <p className="smallcaps mt-8 text-warm">Welcome back</p>
           <h1 className="mt-2 text-6xl leading-[0.85] sm:text-7xl">
             Bingo
             <span className="tnum block text-2xl font-bold tracking-[0.3em] text-vermilion sm:text-3xl">
@@ -134,7 +134,7 @@ export default function LoginPage() {
             Call a number.<br />It marks both cards.
           </p>
           <footer className="smallcaps mt-3 text-[#9fc0dd]">
-            The computer&apos;s card stays sealed until the end
+            Complete five lines to win
           </footer>
         </blockquote>
       </div>

@@ -29,7 +29,7 @@ export function Cell({ number, called, interactive, inCompletedLine, justComplet
       aria-pressed={called}
       className={[
         "relative flex aspect-square items-center justify-center",
-        "font-mono text-base font-bold sm:text-lg",
+        "bingo-number",
         "transition-[background-color,color,transform] duration-150",
         called
           ? "bg-vermilion text-card"
@@ -88,20 +88,48 @@ export function CardGrid({
   const calledSet = new Set(called);
   const completedCells = new Set(completed.flat());
   const glowCells = new Set(glow.flat());
+  const glowLines = new Set(glow.map((line) => line.join(",")));
 
   return (
-    <div className="grid grid-cols-5 gap-1.5">
-      {board.map((n, i) => (
-        <Cell
-          key={`${name}-${i}`}
-          number={n}
-          called={calledSet.has(n)}
-          interactive={interactive && !calledSet.has(n)}
-          inCompletedLine={completedCells.has(i)}
-          justCompleted={glowCells.has(i)}
-          onPick={onPick}
-        />
-      ))}
+    <div className="relative">
+      <div className="grid grid-cols-5 gap-1.5">
+        {board.map((n, i) => (
+          <Cell
+            key={`${name}-${i}`}
+            number={n}
+            called={calledSet.has(n)}
+            interactive={interactive && !calledSet.has(n)}
+            inCompletedLine={completedCells.has(i)}
+            justCompleted={glowCells.has(i)}
+            onPick={onPick}
+          />
+        ))}
+      </div>
+      {completed.length > 0 && (
+        <svg
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {completed.map((line) => {
+            const start = line[0];
+            const end = line[line.length - 1];
+            const key = line.join(",");
+            return (
+              <line
+                key={key}
+                x1={(start % 5) * 20 + 10}
+                y1={Math.floor(start / 5) * 20 + 10}
+                x2={(end % 5) * 20 + 10}
+                y2={Math.floor(end / 5) * 20 + 10}
+                pathLength="100"
+                className={glowLines.has(key) ? "line-strike line-strike-animate" : "line-strike"}
+              />
+            );
+          })}
+        </svg>
+      )}
     </div>
   );
 }

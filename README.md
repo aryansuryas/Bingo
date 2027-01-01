@@ -4,8 +4,8 @@
 
 #### Description:
 
-Bingo (1-25) is a web-based, turn-based Bingo game that I built as my CS50x final
-project. Each player has a 5x5 board holding the numbers 1 to 25 in a random order.
+Bingo (1-25) is a web-based, turn-based Bingo game. Each player has a 5x5 board
+holding the numbers 1 to 25 in a random order.
 Players take turns choosing a number. The number is marked on both boards, and every
 completed row, column or diagonal earns one letter of the word B-I-N-G-O. The first
 player to earn all five letters wins. I chose this version of Bingo instead of the
