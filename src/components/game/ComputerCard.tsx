@@ -22,8 +22,8 @@ function Guilloche() {
 }
 
 /**
- * The computer's card. While the game is running only the back is shown —
- * numbers are revealed once the game finishes.
+ * The computer's card. While the game is running only the printed back is
+ * shown — the numbers themselves are never sent to the browser at all.
  */
 export function ComputerCard({
   board,
@@ -31,6 +31,7 @@ export function ComputerCard({
   completed,
   glow,
   revealed,
+  gameId,
   winner,
   status,
 }: {
@@ -46,9 +47,9 @@ export function ComputerCard({
   return (
     <section aria-label="Computer's card" className="flex flex-col gap-2.5">
       <header className="flex items-baseline justify-between gap-3 border-b border-ink pb-1.5">
-        <h2 className="font-display text-lg tracking-wide sm:text-xl">Computer</h2>
+        <h2 className="font-display text-xl tracking-wide">Computer</h2>
         <span className="smallcaps text-warm">
-          {revealed ? "revealed" : "sealed"}
+          {revealed ? "card revealed" : "sealed until the end"}
         </span>
       </header>
 
@@ -88,15 +89,21 @@ export function ComputerCard({
                 aria-hidden="true"
               />
             ))}
-            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 text-center">
-              <span className="border border-[#9fc0dd] bg-navy/70 px-3 py-1 font-display text-2xl tracking-[0.2em] text-card sm:text-3xl">
+            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center">
+              <span className="border border-[#9fc0dd] px-3 py-1 font-display text-2xl tracking-[0.2em] text-card sm:text-3xl">
                 SEALED
               </span>
+              <span className="smallcaps px-4 text-[#9fc0dd]">
+                the computer&apos;s card is not in your browser
+              </span>
               <span
-                className="tnum border border-[#6f95b7] bg-navy/70 px-3 py-1 text-xs text-card"
+                className="tnum border border-[#6f95b7] px-3 py-1 text-xs text-card"
                 aria-label={`${called.length} of 25 numbers marked on the computer's card`}
               >
                 {called.length} / 25 marked
+              </span>
+              <span className="tnum text-[10px] tracking-[0.25em] text-[#6f95b7]">
+                № {String(gameId).padStart(5, "0")}
               </span>
             </div>
           </div>

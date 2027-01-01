@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
-
-/** The full-bleed called-numbers board: 1 to 25, called ones struck out. */
+/** The full-bleed hall board: every number from 1 to 25, called ones struck out. */
 export function CalledStrip({ called }: { called: number[] }) {
-  const set = useMemo(() => new Set(called), [called]);
+  const set = new Set(called);
   return (
     <section
       aria-label="Called numbers"
@@ -17,7 +15,7 @@ export function CalledStrip({ called }: { called: number[] }) {
         </div>
         <ol
           className="grid gap-1"
-          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(38px, 1fr))" }}
+          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(42px, 1fr))" }}
         >
           {Array.from({ length: 25 }, (_, i) => i + 1).map((n) => {
             const isCalled = set.has(n);
@@ -25,7 +23,7 @@ export function CalledStrip({ called }: { called: number[] }) {
               <li key={n}>
                 <span
                   className={[
-                    "tnum flex h-8 items-center justify-center text-xs font-bold sm:h-9 sm:text-sm",
+                    "tnum flex h-9 items-center justify-center text-sm font-bold",
                     isCalled
                       ? "bg-vermilion text-card line-through decoration-card decoration-2"
                       : "border border-[#2c5175] text-[#87aecd]",

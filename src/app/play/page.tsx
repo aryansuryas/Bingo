@@ -60,10 +60,11 @@ function Setup() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10 sm:px-5">
+    <div className="mx-auto flex max-w-5xl flex-col gap-10 px-5 py-12">
       <PageTitle
+        kicker="New game · step 1 of 1"
         title="Choose your opponent"
-        lede="Select a difficulty level to start a new game."
+        lede="Three levels, one referee. Your card and the computer's card are dealt from 1–25 the moment you start."
       />
 
       {error && <Banner>{error}</Banner>}
@@ -152,6 +153,9 @@ function Setup() {
         <button type="button" className="btn btn-primary" onClick={() => void start()} disabled={busy}>
           {busy ? "Dealing…" : "Deal the cards"}
         </button>
+        <p className="text-sm text-warm">
+          Login is compulsory and every finished game is saved to your account.
+        </p>
       </div>
 
       <RecentGames limit={10} bare />

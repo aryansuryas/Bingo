@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { games, moves, type Game } from "@/db/schema";
+import { games, type Game } from "@/db/schema";
 import {
   evaluate,
   generateBoard,
@@ -69,25 +69,11 @@ export function publicGame(
     createdAt: row.createdAt,
     finishedAt: row.finishedAt,
     moveCount: called.length,
-    history: [],
+    // "called" is in turn order and the player always starts, so no move table is needed.
+    history: called.map((number, i) => ({ moveNo: i + 1, by: i % 2 === 0 ? "player" : "ai", number })),
   };
   if (reveal) game.aiBoard = parseJson<number[]>(row.aiBoard, []);
   if (opts.lastLines) game.lastLines = opts.lastLines;
-  return game;
-}
-
-/** `db` or a transaction handle: anything that can run a select. */
-type Reader = Pick<typeof db, "select">;
-
-async function withMoveHistory(game: PublicGame, reader: Reader = db): Promise<PublicGame> {
-  const rows = await reader
-    .select()
-    .from(moves)
-    .where(eq(moves.gameId, game.id))
-    .orderBy(moves.moveNo)
-    .limit(120);
-  game.history = rows.map((m) => ({ moveNo: m.moveNo, by: m.byWhom, number: m.number }));
-  game.moveCount = rows.length;
   return game;
 }
 
@@ -113,6 +99,12 @@ export async function createGame(userId: number, difficulty: Difficulty): Promis
       gameId: existing[0].id,
     });
   }
+
+  // Finished games keep only the result: clear their boards and called numbers.
+  await db
+    .update(games)
+    .set({ playerBoard: "[]", aiBoard: "[]", called: "[]" })
+    .where(and(eq(games.userId, userId), ne(games.status, "playing")));
 
   const playerBoard = generateBoard();
   const aiBoard = generateBoard();
@@ -156,7 +148,7 @@ export async function createGame(userId: number, difficulty: Difficulty): Promis
 
 export async function getGame(userId: number, gameId: number): Promise<PublicGame> {
   const row = await loadOwnGame(userId, gameId);
-  return withMoveHistory(publicGame(row));
+  return publicGame(row);
 }
 
 export async function getCurrentGame(userId: number): Promise<PublicGame | null> {
@@ -167,7 +159,7 @@ export async function getCurrentGame(userId: number): Promise<PublicGame | null>
     .orderBy(desc(games.createdAt))
     .limit(1);
   if (!rows[0]) return null;
-  return withMoveHistory(publicGame(rows[0]));
+  return publicGame(rows[0]);
 }
 
 export interface MoveResult extends PublicGame {
@@ -189,30 +181,7 @@ export async function makeMove(
 ): Promise<MoveResult> {
   return db.transaction(async (tx) => {
     const found = await tx
-      .select({
-        id: games.id,
-        userId: games.userId,
-        mode: games.mode,
-        difficulty: games.difficulty,
-        playerBoard: games.playerBoard,
-        aiBoard: games.aiBoard,
-        called: games.called,
-        turn: games.turn,
-        status: games.status,
-        winner: games.winner,
-        playerLines: games.playerLines,
-        aiLines: games.aiLines,
-        createdAt: games.createdAt,
-        finishedAt: games.finishedAt,
-        moveHistory: sql<{ moveNo: number; by: string; number: number }[]>`coalesce((
-          select json_agg(
-            json_build_object('moveNo', m.move_no, 'by', m.by_whom, 'number', m.number)
-            order by m.move_no
-          )
-          from moves m
-          where m.game_id = ${games.id}
-        ), '[]'::json)`,
-      })
+      .select()
       .from(games)
       .where(and(eq(games.id, gameId), eq(games.userId, userId)))
       .limit(1)
@@ -249,15 +218,7 @@ export async function makeMove(
       ai: newLineIndices(aiBoard, prevCalled, called),
     };
 
-    const startNo = prevCalled.length;
-    const newMoves: { gameId: number; moveNo: number; byWhom: string; number: number }[] = [
-      { gameId, moveNo: startNo + 1, byWhom: "player", number },
-    ];
-    if (aiMove !== null) {
-      newMoves.push({ gameId, moveNo: startNo + 2, byWhom: "ai", number: aiMove });
-    }
-
-    const [updated] = await tx
+    await tx
       .update(games)
       .set({
         called: JSON.stringify(called),
@@ -268,20 +229,10 @@ export async function makeMove(
         turn: done ? "over" : "player",
         finishedAt: done ? new Date() : null,
       })
-      .where(eq(games.id, gameId))
-      .returning();
+      .where(eq(games.id, gameId));
 
-    await tx.insert(moves).values(newMoves);
-
-    const priorHistory = Array.isArray(row.moveHistory) ? row.moveHistory : [];
-    const combinedHistory = [
-      ...priorHistory,
-      ...newMoves.map((m) => ({ moveNo: m.moveNo, by: m.byWhom, number: m.number })),
-    ];
-
+    const updated = (await tx.select().from(games).where(eq(games.id, gameId)).limit(1))[0];
     const game = publicGame(updated, { reveal: done, lastLines });
-    game.history = combinedHistory;
-    game.moveCount = combinedHistory.length;
     return { ...game, playerMove: number, aiMove, thinking: aiMove !== null };
   });
 }
@@ -309,7 +260,7 @@ export async function forfeitGame(userId: number, gameId: number): Promise<Publi
       .where(eq(games.id, gameId))
       .returning();
 
-    return withMoveHistory(publicGame(updated[0], { reveal: true }), tx);
+    return publicGame(updated[0], { reveal: true });
   });
 }
 
@@ -347,20 +298,19 @@ export async function listHistory(
   if (opts.filter === "loss") where = and(finished, eq(games.winner, "ai"));
   if (opts.filter === "draw") where = and(finished, or(eq(games.status, "draw"), isNull(games.winner)));
 
-  // Filter, count and paginate in parallel in the database, not in JavaScript.
-  const [[counted], rows] = await Promise.all([
-    db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(games)
-      .where(where),
-    db
-      .select()
-      .from(games)
-      .where(where)
-      .orderBy(desc(games.createdAt), desc(games.id))
-      .limit(pageSize)
-      .offset((page - 1) * pageSize),
-  ]);
+  // Filter, count and paginate in the database, not in JavaScript.
+  const [counted] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(games)
+    .where(where);
+
+  const rows = await db
+    .select()
+    .from(games)
+    .where(where)
+    .orderBy(desc(games.createdAt), desc(games.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
 
   const entries: HistoryEntry[] = rows.map((g) => ({
     id: g.id,

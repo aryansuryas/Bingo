@@ -94,8 +94,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="mx-auto max-w-5xl px-5 py-16">
-        <p className="smallcaps text-warm">Loading…</p>
+      <div className="mx-auto max-w-5xl px-5 py-24">
+        <p className="smallcaps text-warm">Checking your session…</p>
       </div>
     );
   }

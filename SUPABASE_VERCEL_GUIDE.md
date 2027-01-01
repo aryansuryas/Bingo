@@ -60,8 +60,8 @@ If you change a variable later, redeploy so it takes effect.
 
 ## Managing data
 
-Use **Table Editor** to view rows: `users`, `sessions`, `games`, `moves`.
-Deleting a user also deletes their sessions, games and moves.
+Use **Table Editor** to view rows: `users`, `sessions`, `games`.
+Deleting a user also deletes their sessions and games.
 Keep Row Level Security **on**: it blocks Supabase's public API from these tables.
 
 ## Problems
@@ -75,3 +75,7 @@ Keep Row Level Security **on**: it blocks Supabase's public API from these table
 
 `vercel.json` runs the app in Mumbai (`bom1`). If your Supabase project is elsewhere,
 change it to the closest Vercel region.
+
+## What is saved
+
+Results only for past games. No row per move. If your tables already exist, deploy first, then run `db/remove-moves.sql` once.

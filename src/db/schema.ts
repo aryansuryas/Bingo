@@ -80,24 +80,5 @@ export const games = pgTable(
   ],
 );
 
-export const moves = pgTable(
-  "moves",
-  {
-    id: serial("id").primaryKey(),
-    gameId: integer("game_id")
-      .notNull()
-      .references(() => games.id, { onDelete: "cascade" }),
-    moveNo: integer("move_no").notNull(),
-    byWhom: text("by_whom").notNull(),
-    number: integer("number").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  // A move number can exist only once per game.
-  (t) => [uniqueIndex("uniq_moves_game_moveno").on(t.gameId, t.moveNo)],
-);
-
 export type User = typeof users.$inferSelect;
 export type Game = typeof games.$inferSelect;
-export type Move = typeof moves.$inferSelect;

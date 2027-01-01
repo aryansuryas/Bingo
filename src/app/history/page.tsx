@@ -62,36 +62,18 @@ function History() {
   }, [page, filter]);
 
   useEffect(() => {
-    let alive = true;
-    api<{ games: Row[]; total: number; page: number; pageSize: number }>(
-      `/api/games?page=${page}${filter !== "all" ? `&filter=${filter}` : ""}`,
-    )
-      .then((res) => {
-        if (!alive) return;
-        setRows(res.games);
-        setTotal(res.total);
-        setError(null);
-      })
-      .catch(() => {
-        if (!alive) return;
-        setRows([]);
-        setError("Could not load your history. Check your connection and try again.");
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [page, filter]);
+    const timer = setTimeout(() => void load(), 0);
+    return () => clearTimeout(timer);
+  }, [load]);
 
   const pages = Math.max(1, Math.ceil(total / 20));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 sm:px-5">
+    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-12">
       <PageTitle
+        kicker="Saved to your account"
         title="Game history"
-        lede="All of your finished and abandoned games."
+        lede="Every finished game — win, loss, draw or abandoned — is stored against your user id and nobody else's."
       />
 
       {error && (
@@ -126,7 +108,7 @@ function History() {
         <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
             <tr className="border-b border-rule">
-              {["Result", "Game", "Level", "Lines", "Calls", "Started", "Status"].map((h) => (
+              {["Result", "Game", "Level", "Lines", "Started", "Status"].map((h) => (
                 <th key={h} className="smallcaps py-3 pr-4 text-warm">
                   {h}
                 </th>
@@ -167,7 +149,6 @@ function History() {
                   <td className="tnum py-3 pr-4">
                     {g.playerLines}–{g.aiLines}
                   </td>
-                  <td className="tnum py-3 pr-4">{g.moveCount}</td>
                   <td className="tnum py-3 pr-4 text-sm text-warm">{fmt(g.createdAt)}</td>
                   <td className="py-3 pr-4 text-sm capitalize text-ink-soft">
                     {g.status === "abandoned" ? "abandoned" : "finished"}

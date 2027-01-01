@@ -90,7 +90,6 @@ export function RecentGames({
               <span className="tnum text-sm">
                 {g.playerLines}–{g.aiLines} lines
               </span>
-              <span className="tnum text-sm text-warm">{g.moveCount} calls</span>
               {g.status === "abandoned" && <span className="smallcaps text-warm">abandoned</span>}
               <span className="tnum ml-auto text-sm text-warm">{fmt(g.createdAt)}</span>
             </li>

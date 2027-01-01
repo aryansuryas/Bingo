@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 
 const LINKS = [
@@ -11,18 +11,6 @@ const LINKS = [
   { href: "/history", label: "History" },
   { href: "/rules", label: "Rules" },
 ];
-
-const FOOTER_LINKS = [
-  ...LINKS,
-  { href: "/privacy", label: "Privacy Policy" },
-];
-
-const fmtMemberDate = (d: string) =>
-  new Date(d).toLocaleDateString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 
 function Mark() {
   return (
@@ -36,148 +24,26 @@ function Mark() {
   );
 }
 
-function AccountMenu() {
-  const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  if (!user) {
-    return (
-      <Link href="/login" className="btn btn-primary !min-h-9 !px-4 !py-1.5">
-        Log in
-      </Link>
-    );
-  }
-
-  return (
-    <div ref={menuRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Account profile"
-        className="flex items-center gap-2 rounded-sm border border-rule bg-card px-2 py-1 text-left transition-colors hover:border-ink focus-visible:border-ink"
-      >
-        <span
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold text-card"
-          style={{ background: user.avatarColor || "#16324f" }}
-          aria-hidden="true"
-        >
-          {user.fullName.charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden text-sm font-semibold leading-none text-ink sm:inline">
-          {user.username}
-        </span>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          className={`shrink-0 text-ink-soft transition-transform duration-150 ${open ? "rotate-180" : ""}`}
-        >
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Profile details"
-          className="anim-rise absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] border border-ink bg-card shadow-lg"
-        >
-          <div className="flex items-center gap-3 border-b border-rule bg-cream/60 px-4 py-3">
-            <span
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold text-card"
-              style={{ background: user.avatarColor || "#16324f" }}
-              aria-hidden="true"
-            >
-              {user.fullName.charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
-              <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-navy">
-                <svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                  <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Active Member
-              </p>
-            </div>
-          </div>
-
-          <dl className="divide-y divide-rule px-4 py-1 text-sm">
-            <div className="flex items-center justify-between gap-3 py-2.5">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-warm">Username</dt>
-              <dd className="tnum truncate text-right font-medium text-ink">{user.username}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2.5">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-warm">Email</dt>
-              <dd className="truncate text-right text-ink-soft" title={user.email}>
-                {user.email}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2.5">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-warm">Country</dt>
-              <dd className="truncate text-right text-ink-soft">{user.country}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2.5">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-warm">Member since</dt>
-              <dd className="tnum text-right text-ink-soft">{fmtMemberDate(user.createdAt)}</dd>
-            </div>
-          </dl>
-
-          <div className="border-t border-rule px-4 py-3">
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                void logout();
-              }}
-              className="btn btn-ghost w-full !min-h-9 !px-3 !py-1.5"
-            >
-              Log out
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
   return (
     <div className="flex min-h-screen flex-col">
       {!isAuthPage && (
-        <header className="sticky top-0 z-40 border-b border-ink bg-cream">
-          <div className="mx-auto flex max-w-6xl items-center gap-x-5 gap-y-2 px-4 py-2.5 sm:px-5 sm:py-3">
-            <Link href="/" className="flex shrink-0 items-center" aria-label="Home">
+        <header className="sticky top-0 z-40 border-b border-ink bg-cream/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Bingo 1 to 25, home">
               <Mark />
+              <span className="flex flex-col leading-none">
+                <span className="font-display text-xl tracking-wide">Bingo</span>
+                <span className="tnum text-[10px] tracking-[0.3em] text-warm">1—25</span>
+              </span>
             </Link>
 
-            <nav className="min-w-0 overflow-x-auto" aria-label="Main">
-              <ul className="flex items-center gap-4 sm:gap-5">
+            <nav className="order-3 w-full overflow-x-auto md:order-none md:w-auto" aria-label="Main">
+              <ul className="flex items-center gap-5">
                 {LINKS.map((l) => {
                   const active = pathname === l.href;
                   return (
@@ -199,8 +65,31 @@ export function AppShell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
 
-            <div className="ml-auto flex shrink-0 items-center">
-              <AccountMenu />
+            <div className="ml-auto flex items-center gap-3">
+              {user ? (
+                <>
+                  <span className="hidden items-center gap-2 sm:flex">
+                    <span
+                      className="grid h-8 w-8 place-items-center rounded-full text-xs font-bold text-card"
+                      style={{ background: user.avatarColor || "#16324f" }}
+                      aria-hidden="true"
+                    >
+                      {user.fullName.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-sm font-semibold">{user.username}</span>
+                      <span className="smallcaps text-warm">{user.country}</span>
+                    </span>
+                  </span>
+                  <button type="button" onClick={() => void logout()} className="btn btn-ghost !min-h-9 !px-3 !py-1.5">
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <Link href="/login" className="btn btn-primary !min-h-9 !px-4 !py-1.5">
+                  Log in
+                </Link>
+              )}
             </div>
           </div>
         </header>
@@ -209,25 +98,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
 
       {!isAuthPage && (
-        <footer className="mt-12 border-t border-rule bg-cream-deep/60">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <p className="font-medium text-ink-soft">
-              &copy; {new Date().getFullYear()} Bingo
+        <footer className="mt-16 border-t border-rule bg-cream-deep/60">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
+            <p className="smallcaps text-warm">
+              Bingo (1–25) · CS50x final project ·{" "}
+              <Link href="/submit" className="text-vermilion underline underline-offset-4">
+                submission guide
+              </Link>
             </p>
-            <nav aria-label="Footer">
-              <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {FOOTER_LINKS.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="text-ink-soft underline-offset-4 transition-colors hover:text-vermilion hover:underline"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <p>
+              The server is the referee. The computer&apos;s card stays sealed until the game ends.
+            </p>
           </div>
         </footer>
       )}

@@ -56,7 +56,7 @@ computer opponent and a fair test of a game engine.
 git clone <repo-url> && cd bingo
 cp .env.example .env            # set DATABASE_URL and SESSION_SECRET
 npm install
-npm run db:push                 # creates users, sessions, games, moves (+ indexes)
+npm run db:push                 # creates users, sessions, games (+ indexes)
 # (no terminal access to your database? paste db/supabase-setup.sql into the
 #  Supabase SQL Editor instead: same tables, indexes and security lock)
 npm run dev                     # http://localhost:3000
@@ -105,7 +105,7 @@ create a fresh database.
 - `src/lib/validation.ts` — Zod schemas shared by the client and the server.
 - `src/app/api/**/route.ts` — the HTTP endpoints: auth, games, move, forfeit,
   history, current game and stats.
-- `src/db/schema.ts` — the Drizzle tables: users, sessions, games, moves.
+- `src/db/schema.ts` — the Drizzle tables: users, sessions, games.
 - `src/lib/*.test.ts`, `src/lib/server/*.test.ts` — engine, validation, rate-limit and
   HTTP-guard tests (vitest).
 - `src/components/game/game-ui.test.tsx` — renders the real board, sealed card, result
@@ -139,7 +139,7 @@ create a fresh database.
   allows one unfinished game per player, `(game_id, move_no)` is unique, and usernames and
   emails are unique case-insensitively. Two requests racing each other get a clean 409.
 - **PostgreSQL with Drizzle** rather than SQLite, because that is the database this
-  deployment runs on; the schema is the same shape (users, games, moves) and the
+  deployment runs on; the schema is the same shape (users, games) and the
   queries stay parameterised, with `user_id` on every game lookup so another
   player's game id simply returns 404.
 - **Sessions in a database table, not JWT.** An HttpOnly, SameSite=Lax cookie with
